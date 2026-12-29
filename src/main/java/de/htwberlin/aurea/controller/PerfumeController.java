@@ -10,6 +10,7 @@ import de.htwberlin.aurea.service.PerfumeService;
 import de.htwberlin.aurea.service.SuggestionService;
 import de.htwberlin.aurea.weather.CurrentWeather;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import de.htwberlin.aurea.dto.ExpenseSummaryResponse;
 import java.util.List;
+import java.util.logging.LogManager;
 
 @RestController
 @RequestMapping("/api/perfumes")
@@ -31,6 +33,7 @@ public class PerfumeController {
 
 	private final PerfumeService perfumeService;
 	private final SuggestionService suggestionService;
+	private Logger logger;
 
 	public PerfumeController(PerfumeService perfumeService, SuggestionService suggestionService) {
 		this.perfumeService = perfumeService;
@@ -51,6 +54,7 @@ public class PerfumeController {
 	public SuggestionResponse suggestion(@AuthenticationPrincipal AuthUser user,
 			@RequestParam(required = false) Double temperature,
 			@RequestParam(required = false) Integer weatherCode) {
+        logger.info("Getting suggestion with temp{} and weatherCode: {}", temperature, weatherCode);
 		return suggestionService.suggest(user.id(), CurrentWeather.ofPlausible(temperature, weatherCode));
 	}
 	@GetMapping("/summary")
@@ -66,6 +70,7 @@ public class PerfumeController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public PerfumeResponse create(@AuthenticationPrincipal AuthUser user,
 			@Valid @RequestBody PerfumeRequest request) {
+
 		return perfumeService.create(user.id(), request);
 	}
 
