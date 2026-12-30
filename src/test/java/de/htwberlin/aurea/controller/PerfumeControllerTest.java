@@ -179,4 +179,18 @@ class PerfumeControllerTest {
 						.param("temperature", "500").param("weatherCode", "0"))
 				.andExpect(jsonPath("$.temperatureC").value(27.0));
 	}
+
+	@Test
+	void summaryShowsCountsAndTotals() throws Exception {
+		createPerfume(mvc, auth, "Eins", "FRESH", "OWNED");
+		createPerfume(mvc, auth, "Zwei", "WOODY", "OWNED");
+		createPerfume(mvc, auth, "Wunsch", "FLORAL", "WISHLIST");
+
+		mvc.perform(get("/api/perfumes/summary").header("Authorization", auth))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.ownedCount").value(2))
+				.andExpect(jsonPath("$.wishlistCount").value(1))
+				.andExpect(jsonPath("$.totalValueEur").value(241.0))
+				.andExpect(jsonPath("$.averagePriceEur").value(120.5));
+	}
 }
