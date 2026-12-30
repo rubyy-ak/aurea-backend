@@ -103,4 +103,13 @@ class AuthControllerTest {
 				.andExpect(status().isUnauthorized());
 		mvc.perform(get("/api/health")).andExpect(status().isOk());
 	}
+
+	@Test
+	void meReturnsCurrentUser() throws Exception {
+		String auth = ApiTestSupport.registerUser(mvc);
+
+		mvc.perform(get("/api/auth/me").header("Authorization", auth))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.username").isNotEmpty());
+	}
 }

@@ -7,6 +7,8 @@ import de.htwberlin.aurea.dto.UserResponse;
 import de.htwberlin.aurea.security.AuthUser;
 import de.htwberlin.aurea.service.AuthService;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,6 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 public class AuthController {
 
+	private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
+
 	private final AuthService authService;
 
 	public AuthController(AuthService authService) {
@@ -31,22 +35,26 @@ public class AuthController {
 	@PostMapping("/register")
 	@ResponseStatus(HttpStatus.CREATED)
 	public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
+		logger.info("Registering new user");
 		return authService.register(request);
 	}
 
 	@PostMapping("/login")
 	public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+		logger.info("Login attempt");
 		return authService.login(request);
 	}
 
 	@PostMapping("/logout")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void logout(@RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
+		logger.info("Logging out user");
 		authService.logout(authorization.substring("Bearer ".length()).trim());
 	}
 
 	@GetMapping("/me")
 	public UserResponse me(@AuthenticationPrincipal AuthUser user) {
+		logger.info("Getting current user {}", user.id());
 		return new UserResponse(user.id(), user.username());
 	}
 }

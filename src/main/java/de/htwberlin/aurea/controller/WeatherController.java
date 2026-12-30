@@ -1,6 +1,8 @@
 package de.htwberlin.aurea.controller;
 
 import de.htwberlin.aurea.weather.WeatherClient;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -11,6 +13,8 @@ import java.util.Map;
 @RestController
 public class WeatherController {
 
+	private static final Logger logger = LoggerFactory.getLogger(WeatherController.class);
+
 	private final WeatherClient weatherClient;
 
 	public WeatherController(WeatherClient weatherClient) {
@@ -19,6 +23,7 @@ public class WeatherController {
 
 	@GetMapping("/api/weather")
 	public Map<String, Object> weather() {
+		logger.info("Getting current weather");
 		Map<String, Object> result = new LinkedHashMap<>();
 		weatherClient.currentWeather().ifPresentOrElse(w -> {
 			result.put("available", true);
